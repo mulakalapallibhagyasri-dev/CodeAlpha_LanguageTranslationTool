@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Translate text between languages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app">
+    <h1>Say it in any language</h1>
+    <p class="lede">Type or paste text, pick the languages, and translate.</p>
+
+    <section class="board" aria-label="Translator">
+      <div class="pane pane-in">
+        <div class="pane-bar">
+          <label class="sr-only" for="source">Translate from</label>
+          <select id="source">
+            <option value="auto" selected>Detect language</option>
+            {% for code, name in languages %}
+            <option value="{{ code }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+          <button type="button" id="clear" class="ghost" hidden>Clear</button>
+        </div>
+        <label class="sr-only" for="input">Text to translate</label>
+        <textarea id="input" maxlength="{{ max_chars }}" placeholder="Enter text to translate" spellcheck="false"></textarea>
+        <div class="pane-foot">
+          <button type="button" id="speak-in" class="ghost" disabled>Listen</button>
+          <span id="count" class="muted">0 / {{ max_chars }}</span>
+        </div>
+      </div>
+
+      <button type="button" id="swap" class="swap" aria-label="Swap languages" title="Swap languages" disabled>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+      </button>
+
+      <div class="pane pane-out">
+        <div class="pane-bar">
+          <label class="sr-only" for="target">Translate to</label>
+          <select id="target">
+            {% for code, name in languages %}
+            <option value="{{ code }}" {% if code == 'te' %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div id="output" class="output" aria-live="polite">
+          <span class="muted">The translation appears here.</span>
+        </div>
+        <div class="pane-foot">
+          <div class="actions">
+            <button type="button" id="speak-out" class="ghost" disabled>Listen</button>
+            <button type="button" id="copy" class="ghost" disabled>Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="submit-row">
+      <button type="button" id="translate" class="primary">Translate</button>
+      <span class="muted hint">Ctrl + Enter also works</span>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
